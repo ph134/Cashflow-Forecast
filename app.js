@@ -489,6 +489,20 @@ function formatNumberFixed2(value) {
   }).format(value || 0);
 }
 
+function formatNumberAbbreviated(value) {
+  const num = clampNumber(value);
+  if (num === 0) return '0.00';
+  const absNum = Math.abs(num);
+  
+  if (absNum >= 1000000) {
+    return (num / 1000000).toLocaleString('en-US', { maximumFractionDigits: 1, minimumFractionDigits: 1 }) + 'M';
+  } else if (absNum >= 1000) {
+    return (num / 1000).toLocaleString('en-US', { maximumFractionDigits: 1, minimumFractionDigits: 1 }) + 'K';
+  } else {
+    return num.toLocaleString('en-US', { maximumFractionDigits: 2, minimumFractionDigits: 2 });
+  }
+}
+
 function escapeHtml(value) {
   return String(value ?? '')
     .replace(/&/g, '&amp;')
@@ -865,13 +879,13 @@ function renderCashflowEstimate(model) {
   // Revenue total row
   const revenueData = yearly ? aggregateByYear(model.revenueByMonth) : model.revenueByMonth;
   const revenueTotalCells = revenueData.map((value) => {
-    return `<td class="number-cell">${formatNumberFixed2(value)}</td>`;
+    return `<td class="number-cell">${formatNumberAbbreviated(value)}</td>`;
   }).join('');
 
   // Accrued/cumulative row
   const accruedData = yearly ? cumulativeByYear(model.revenueByMonth) : model.cumulativeRevenue;
   const accruedCells = accruedData.map((value) => {
-    return `<td class="number-cell">${formatNumberFixed2(value)}</td>`;
+    return `<td class="number-cell">${formatNumberAbbreviated(value)}</td>`;
   }).join('');
 
   const numPeriodCols = yearly ? Math.ceil(horizon / 12) : horizon;
@@ -1182,7 +1196,7 @@ function renderForecastTable(model) {
     dom.forecastBody.innerHTML = rows.map((row) => `
       <tr>
         <td colspan="2"><strong>${row.label}</strong></td>
-        ${row.values.map((value) => `<td class="${value < 0 ? 'negative' : ''}">${formatNumberFixed2(value)}</td>`).join('')}
+        ${row.values.map((value) => `<td class="${value < 0 ? 'negative' : ''}">${formatNumberAbbreviated(value)}</td>`).join('')}
       </tr>
     `).join('');
   } else {
@@ -1202,7 +1216,7 @@ function renderForecastTable(model) {
     dom.forecastBody.innerHTML = rows.map((row) => `
       <tr>
         <td colspan="2"><strong>${row.label}</strong></td>
-        ${row.values.map((value) => `<td class="${value < 0 ? 'negative' : ''}">${formatNumberFixed2(value)}</td>`).join('')}
+        ${row.values.map((value) => `<td class="${value < 0 ? 'negative' : ''}">${formatNumberAbbreviated(value)}</td>`).join('')}
       </tr>
     `).join('');
   }
