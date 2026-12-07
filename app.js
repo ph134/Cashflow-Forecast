@@ -193,6 +193,7 @@ function normalizeImportedState(rawState) {
       label: String(milestone?.label || 'Milestone'),
       percent: clampPercent(milestone?.percent),
       invoiceMonth: String(milestone?.invoiceMonth || normalizedProject.projectStartMonth),
+      interestRate: clampNumber(milestone?.interestRate, 0),
     }))
     : defaults.milestones;
 
@@ -594,6 +595,11 @@ function computeModel() {
     finalNet: netCashFlow.reduce((sum, value) => sum + value, 0),
     peakFundingNeed: Math.min(...cumulativeNet, 0),
     milestonePercentTotal: milestoneRows.reduce((sum, row) => sum + clampPercent(row.percent), 0),
+    totalInterestAmount: milestoneRows.reduce((sum, row) => {
+      const baseRevenue = clampNumber(state.project.contractValue) * (clampPercent(row.percent) / 100);
+      const interestAmount = baseRevenue * (clampNumber(row.interestRate, 0) / 100);
+      return sum + interestAmount;
+    }, 0),
   };
 
   return {
@@ -1123,6 +1129,7 @@ function getSummaryItems(model) {
     { label: 'Contract Value', value: formatCurrency(contractValueConverted), note: '' },
     { label: 'Margin', value: margin.text, note: '' },
     { label: 'Cost Total', value: formatCurrency(model.totals.totalCost), note: 'All cost elements' },
+    { label: 'Interest Impact', value: formatCurrency(model.totals.totalInterestAmount), note: 'Total interest added to revenue' },
     { label: 'Timeline', value: `${horizon} months`, note: 'Quoted lead time plus net days' },
     { label: 'Estimate Net Value', value: formatCurrency(model.totals.finalNet), note: 'Total project net position' },
      { label: 'Peak funding need', value: formatCurrency(model.totals.peakFundingNeed), note: 'Lowest point of cumulative net cash' },
