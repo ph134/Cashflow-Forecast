@@ -32,6 +32,7 @@ function createDefaultState() {
         label: 'Upon Placement of PO',
         percent: 30,
         invoiceMonth: '',
+        interestRate: 0,
       },
       {
         id: crypto.randomUUID(),
@@ -39,6 +40,7 @@ function createDefaultState() {
         label: 'Raw Material Receipt',
         percent: 30,
         invoiceMonth: '',
+        interestRate: 0,
       },
       {
         id: crypto.randomUUID(),
@@ -46,6 +48,7 @@ function createDefaultState() {
         label: 'Delivery',
         percent: 30,
         invoiceMonth: '',
+        interestRate: 0,
       },
       {
         id: crypto.randomUUID(),
@@ -53,6 +56,7 @@ function createDefaultState() {
         label: 'Documentation',
         percent: 10,
         invoiceMonth: '',
+        interestRate: 0,
       },
     ],
     costs: [
@@ -503,7 +507,9 @@ function computeModel() {
   const revenueByMonth = Array.from({ length: horizon }, () => 0);
 
   const milestoneRows = state.milestones.map((milestone) => {
-    const revenueCostCurrency = clampNumber(state.project.contractValue) * (clampPercent(milestone.percent) / 100);
+    const baseRevenue = clampNumber(state.project.contractValue) * (clampPercent(milestone.percent) / 100);
+    const interestRate = clampNumber(milestone.interestRate, 0) / 100;
+    const revenueCostCurrency = baseRevenue * (1 + interestRate);
     const paymentDate = parseMonth(milestone.invoiceMonth);
     const receivedDate = addDays(paymentDate, Math.max(0, Math.round(clampNumber(state.project.netDays, 0))));
     const receivedMonth = monthKey(receivedDate);
@@ -795,6 +801,7 @@ function renderMilestones(model) {
       <td><input class="cell-input" data-kind="milestone" data-id="${milestone.id}" data-field="label" value="${milestone.label}"></td>
       <td class="percent-cell"><input class="cell-input" type="text" data-kind="milestone" data-id="${milestone.id}" data-field="percent" value="${milestone.percent}"></td>
       <td><input class="cell-input" type="month" data-kind="milestone" data-id="${milestone.id}" data-field="invoiceMonth" value="${milestone.invoiceMonth}"></td>
+      <td class="percent-cell"><input class="cell-input" type="text" data-kind="milestone" data-id="${milestone.id}" data-field="interestRate" value="${milestone.interestRate}"></td>
       <td class="currency-cell">${formatCurrency(milestone.revenueCostCurrency, state.project.contractCurrency)}</td>
       <td><button class="remove-button" type="button" data-kind="remove-milestone" data-id="${milestone.id}">Remove</button></td>
     `;
@@ -2426,6 +2433,7 @@ dom.addMilestoneBtn.addEventListener('click', () => {
     label: 'New milestone',
     percent: 0,
     invoiceMonth: state.project.projectStartMonth,
+    interestRate: 0,
   });
   rerender();
 });
