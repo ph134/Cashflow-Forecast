@@ -432,10 +432,6 @@ function formatMonthLabel(date) {
   return new Intl.DateTimeFormat('en-US', { month: 'short', year: '2-digit' }).format(date);
 }
 
-function formatChartMonthLabel(date) {
-  return new Intl.DateTimeFormat('en-US', { month: 'short', year: 'numeric' }).format(date);
-}
-
 function clampNumber(value, fallback = 0) {
   if (typeof value === 'number') {
     return Number.isFinite(value) ? value : fallback;
@@ -1268,7 +1264,7 @@ function renderChart(model) {
   const chartValues = yearly ? cumulativeByYear(model.netCashFlow) : model.cumulativeNet;
   const chartLabels = yearly
     ? Array.from({ length: Math.ceil(model.months.length / 12) }, (_, i) => `Y${i + 1}`)
-    : model.months.map((m) => formatChartMonthLabel(m));
+    : model.months.map((m) => formatMonthLabel(m));
 
   const combinedValues = [...chartValues, 0];
   const minValue = Math.min(...combinedValues);
@@ -1308,10 +1304,14 @@ function renderChart(model) {
 
   const xLabels = chartLabels.map((label, index) => {
     const x = padding.left + index * stepX + stepX / 2;
-    // Add both month and year info for better readability
-    const monthPart = label;
-    // Render month on first line
-    return `<text x="${x}" y="${height - 50}" text-anchor="middle" font-size="11" fill="#314f63">${monthPart}</text>`;
+    // Split label into month and year (e.g., "Dec 26" -> ["Dec", "26"])
+    const parts = label.split(' ');
+    const month = parts[0];
+    const year = parts[1] || '';
+    // Render month on first line, year on second line
+    const monthText = `<text x="${x}" y="${height - 50}" text-anchor="middle" font-size="11" font-weight="500" fill="#314f63">${month}</text>`;
+    const yearText = year ? `<text x="${x}" y="${height - 36}" text-anchor="middle" font-size="10" fill="#7a8f9f">${year}</text>` : '';
+    return monthText + yearText;
   }).join('');
 
   svg.innerHTML = `
