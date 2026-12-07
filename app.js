@@ -432,6 +432,10 @@ function formatMonthLabel(date) {
   return new Intl.DateTimeFormat('en-US', { month: 'short', year: '2-digit' }).format(date);
 }
 
+function formatChartMonthLabel(date) {
+  return new Intl.DateTimeFormat('en-US', { month: 'short', year: 'numeric' }).format(date);
+}
+
 function clampNumber(value, fallback = 0) {
   if (typeof value === 'number') {
     return Number.isFinite(value) ? value : fallback;
@@ -807,7 +811,7 @@ function renderMilestones(model) {
       <td><input class="cell-input" data-kind="milestone" data-id="${milestone.id}" data-field="label" value="${milestone.label}"></td>
       <td class="percent-cell"><input class="cell-input" type="text" data-kind="milestone" data-id="${milestone.id}" data-field="percent" value="${milestone.percent}"></td>
       <td><input class="cell-input" type="month" data-kind="milestone" data-id="${milestone.id}" data-field="invoiceMonth" value="${milestone.invoiceMonth}"></td>
-      <td class="percent-cell"><input class="cell-input" type="text" data-kind="milestone" data-id="${milestone.id}" data-field="interestRate" value="${milestone.interestRate}"></td>
+      <td class="percent-cell"><input class="cell-input" type="text" data-kind="milestone" data-id="${milestone.id}" data-field="interestRate" value="${milestone.interestRate ?? 0}"></td>
       <td class="currency-cell">${formatCurrency(milestone.revenueCostCurrency, state.project.contractCurrency)}</td>
       <td><button class="remove-button" type="button" data-kind="remove-milestone" data-id="${milestone.id}">Remove</button></td>
     `;
@@ -1264,7 +1268,7 @@ function renderChart(model) {
   const chartValues = yearly ? cumulativeByYear(model.netCashFlow) : model.cumulativeNet;
   const chartLabels = yearly
     ? Array.from({ length: Math.ceil(model.months.length / 12) }, (_, i) => `Y${i + 1}`)
-    : model.months.map((m) => formatMonthLabel(m));
+    : model.months.map((m) => formatChartMonthLabel(m));
 
   const combinedValues = [...chartValues, 0];
   const minValue = Math.min(...combinedValues);
@@ -1304,7 +1308,10 @@ function renderChart(model) {
 
   const xLabels = chartLabels.map((label, index) => {
     const x = padding.left + index * stepX + stepX / 2;
-    return `<text x="${x}" y="${height - 40}" text-anchor="middle" font-size="12" fill="#314f63">${label}</text>`;
+    // Add both month and year info for better readability
+    const monthPart = label;
+    // Render month on first line
+    return `<text x="${x}" y="${height - 50}" text-anchor="middle" font-size="11" fill="#314f63">${monthPart}</text>`;
   }).join('');
 
   svg.innerHTML = `
